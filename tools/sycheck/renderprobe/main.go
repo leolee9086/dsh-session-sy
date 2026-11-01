@@ -18,6 +18,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 
 	"github.com/88250/lute"
@@ -30,6 +31,20 @@ type testcase struct {
 	Markdown string `json:"markdown"`
 }
 
+// safeCall 把一次探针调用包起来，panic 记成标记而不是让整个基准生成挂掉。
+//
+// 有些方法在特定配置下会把 Lute 自己搞崩（例如 default 配置下的 Md2BlockDOM
+// 遇到链接引用定义时 renderLinkRefDef 解空指针），那是 Lute 自己的行为，
+// 基准里要如实留下来，而不是假装这条用例不存在。
+func safeCall(fn func() string) (out string) {
+	defer func() {
+		if r := recover(); nil != r {
+			out = fmt.Sprintf("!!panic: %v", r)
+		}
+	}()
+	return fn()
+}
+
 type fixture struct {
 	Example  int    `json:"example"`
 	Section  string `json:"section"`
@@ -40,6 +55,21 @@ type fixture struct {
 	Ir       string `json:"ir"`
 	Sv       string `json:"sv"`
 	JSON     string `json:"json"`
+
+	// 下面这批是双向转换、格式化与编辑态渲染。
+	// 都不在原来的渲染器判据里，单独成列，方便分别算通过率。
+	Format        string `json:"format"`
+	Vditor2Md     string `json:"vditor2md"`
+	Vditor2HTML   string `json:"vditor2html"`
+	Ir2Md         string `json:"ir2md"`
+	Ir2HTML       string `json:"ir2html"`
+	HTML2Md       string `json:"html2md"`
+	SpinVditor    string `json:"spinVditor"`
+	SpinIr        string `json:"spinIr"`
+	SpinSv        string `json:"spinSv"`
+	BlockDOM      string `json:"blockDOM"`
+	BlockDOM2Md   string `json:"blockDOM2md"`
+	BlockDOM2HTML string `json:"blockDOM2html"`
 }
 
 // newVditorLute 逐项对照 Vditor 的 setLute.ts。
@@ -162,6 +192,23 @@ func main() {
 		f.Ir = l.Md2VditorIRDOM(c.Markdown)
 		f.Sv = l.Md2VditorSVDOM(c.Markdown)
 		f.JSON = l.RenderJSON(c.Markdown)
+
+		// 双向转换：先渲染成 DOM，再从 DOM 转回去，这样比只测“渲染”多一层。
+		// 下面这些在 default 配置下都有可能把 Lute 自己搞崩（已实测两个），全部过 safeCall。
+		f.Format = safeCall(func() string { return l.FormatStr("", c.Markdown) })
+		f.Vditor2Md = safeCall(func() string { return l.VditorDOM2Md(f.Vditor) })
+		f.Vditor2HTML = safeCall(func() string { return l.VditorDOM2HTML(f.Vditor) })
+		f.Ir2Md = safeCall(func() string { return l.VditorIRDOM2Md(f.Ir) })
+		f.Ir2HTML = safeCall(func() string { return l.VditorIRDOM2HTML(f.Ir) })
+		f.HTML2Md = safeCall(func() string { return l.HTML2Md(f.Md2html) })
+		// 编辑态（Spin）：把渲染结果再喂回去，得到编辑中的 DOM
+		f.SpinVditor = safeCall(func() string { return l.SpinVditorDOM(f.Vditor) })
+		f.SpinIr = safeCall(func() string { return l.SpinVditorIRDOM(f.Ir) })
+		f.SpinSv = safeCall(func() string { return l.SpinVditorSVDOM(c.Markdown) })
+		// 思源的块级 DOM（default 配置下 Lute 自己会对某些输入 panic，靠 safeCall 留下记录）
+		f.BlockDOM = safeCall(func() string { return l.Md2BlockDOM(c.Markdown, false) })
+		f.BlockDOM2Md = safeCall(func() string { return l.BlockDOM2Md(f.BlockDOM) })
+		f.BlockDOM2HTML = safeCall(func() string { return l.BlockDOM2HTML(f.BlockDOM) })
 		out = append(out, f)
 	}
 	b, err := json.MarshalIndent(out, "", " ")
