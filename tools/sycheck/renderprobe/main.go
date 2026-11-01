@@ -187,11 +187,13 @@ func main() {
 		"CodeSyntaxHighlight:", l.RenderOptions.CodeSyntaxHighlight)
 	for _, c := range cases {
 		f := fixture{Example: c.Example, Section: c.Section, File: c.File, Markdown: c.Markdown}
-		f.Md2html = l.Md2HTML(c.Markdown)
-		f.Vditor = l.Md2VditorDOM(c.Markdown)
-		f.Ir = l.Md2VditorIRDOM(c.Markdown)
-		f.Sv = l.Md2VditorSVDOM(c.Markdown)
-		f.JSON = l.RenderJSON(c.Markdown)
+		// 渲染列也过 safeCall：有些配置（比如开 KramdownBlockIAL 的思源配置）
+		// 会在解析器里就把 Lute 搞崩，不该让整份基准生成挂掉。
+		f.Md2html = safeCall(func() string { return l.Md2HTML(c.Markdown) })
+		f.Vditor = safeCall(func() string { return l.Md2VditorDOM(c.Markdown) })
+		f.Ir = safeCall(func() string { return l.Md2VditorIRDOM(c.Markdown) })
+		f.Sv = safeCall(func() string { return l.Md2VditorSVDOM(c.Markdown) })
+		f.JSON = safeCall(func() string { return l.RenderJSON(c.Markdown) })
 
 		// 双向转换：先渲染成 DOM，再从 DOM 转回去，这样比只测“渲染”多一层。
 		// 下面这些在 default 配置下都有可能把 Lute 自己搞崩（已实测两个），全部过 safeCall。
