@@ -10,6 +10,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -17,8 +18,7 @@ import { connect, call, upload } from './siyuan-api.mjs'
 
 // 仓库根：本脚本在 scripts/ 下，往上一级
 const here = join(import.meta.dirname, '..')
-// 引擎二进制在兄弟仓库 rebec 里（rebec 是 Rust 包，产物是 exe / .node / rlib）
-const BINARY = join(here, '..', 'rebec', 'target', 'release', 'rebec.exe')
+const CLI = fileURLToPath(import.meta.resolve('@leolee9086/rebec/cli'))
 const WORK = join(here, '.tmp-siyuan')
 
 /** 思源块表里的 type 代码。 */
@@ -65,7 +65,7 @@ try {
   rmSync(WORK, { recursive: true, force: true })
   const partsDir = join(WORK, 'parts')
   mkdirSync(partsDir, { recursive: true })
-  const emitted = JSON.parse(execFileSync(BINARY, ['emit', session, partsDir], { encoding: 'utf8' }).trim().split('\n').pop())
+  const emitted = JSON.parse(execFileSync(process.execPath, [CLI, 'emit', session, partsDir], { encoding: 'utf8' }).trim().split('\n').pop())
   const written = {}
   for (const name of readdirSync(partsDir)) {
     if (!name.endsWith('.sy')) continue

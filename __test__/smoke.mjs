@@ -1,15 +1,21 @@
-// 冒烟：确认仓库里随包发布的二进制能用（不依赖 ../rebec/target）。
-import { execFileSync } from 'node:child_process';
-import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import rebec from "@leolee9086/rebec";
+import { addon, sessionFromParts, sessionToSy, syToSession, version } from "../index.mjs";
 
-const here = join(import.meta.dirname, '..');
-const require = createRequire(import.meta.url);
-const rebec = require(join(here, 'addon', 'rebec.node'));
+test("获自同一 rebec 入口并往返一个会话", () => {
+  assert.strictEqual(addon(), rebec);
+  assert.equal(version(), rebec.version());
+  const header = { id: "session-1", createdAt: 1, isSeeded: false };
+  const event = { type: "user/message", seq: 0, data: { content: [{ type: "text", text: "你好" }] } };
+  const parsed = sessionFromParts(header, [event]);
+  assert.deepEqual(JSON.parse(syToSession(sessionToSy(parsed, true))), JSON.parse(parsed));
+});
 
-console.log('addon 版本  =', rebec.version());
-const tree = JSON.parse(rebec.parseMarkdownToJson('# hi\n', 'default'));
-console.log('addon 解析  =', tree.Type);
-
-const out = execFileSync(join(here, 'bin', 'rebec.exe'), ['parse', '# hi', '--config', 'default'], { encoding: 'utf8' });
-console.log('bin 解析    =', JSON.parse(out).Type);
+test("旧 rebec 命令入口转交给依赖包", () => {
+  const cli = fileURLToPath(new URL("../bin/rebec.mjs", import.meta.url));
+  const out = execFileSync(process.execPath, [cli, "parse", "# CLI", "--config", "siyuan"], { encoding: "utf8" });
+  assert.equal(JSON.parse(out).Children[0].Type, "NodeHeading");
+});

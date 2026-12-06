@@ -1,0 +1,25 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@leolee9086/rebec':
+        specifier: https://github.com/leolee9086/rebec/releases/download/v0.1.2/leolee9086-rebec-0.1.2.tgz
+        version: https://github.com/leolee9086/rebec/releases/download/v0.1.2/leolee9086-rebec-0.1.2.tgz
+
+packages:
+
+  '@leolee9086/rebec@https://github.com/leolee9086/rebec/releases/download/v0.1.2/leolee9086-rebec-0.1.2.tgz':
+    resolution: {integrity: sha512-+2MEP9BqAmLoULxhk5J2JReiFTkbxXfNWdrU7+vR0ek4RlIlGiMqtuL+484nNey30O1jJf1umuEXXOeTkJpILQ==, tarball: https://github.com/leolee9086/rebec/releases/download/v0.1.2/leolee9086-rebec-0.1.2.tgz}
+    version: 0.1.2
+    engines: {node: '>=22.19.0'}
+    hasBin: true
+
+snapshots:
+
+  '@leolee9086/rebec@https://github.com/leolee9086/rebec/releases/download/v0.1.2/leolee9086-rebec-0.1.2.tgz': {}

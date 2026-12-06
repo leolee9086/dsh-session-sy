@@ -2,7 +2,7 @@
 
 把 DSH 的会话日志（`.jsonl.zstd`）转成思源 `.sy` 文档，也能转回来。DSH 是第一个适配器，不是唯一的一种 agent 工具。
 
-**引擎在兄弟仓库 [rebec](../rebec)**——那是一个 Rust 包，同时出三种产物：`librebec.rlib`（给 Rust 依赖）、`rebec.exe`（命令行）、`rebec.node`（给 Node 加载）。`rebec` 负责 Markdown 解析、会话日志解析、`.sy` 双向渲染；本仓库只放 DSH 这一支的适配器、导入脚本和思源侧验证。
+**引擎在 [rebec](https://github.com/leolee9086/rebec)**，同时提供 Rust 库、命令行和 Node 原生扩展。`rebec` 负责 Markdown 解析、会话日志解析、`.sy` 双向渲染；本仓库只放 DSH 这一支的适配器、导入脚本和思源侧验证。
 
 ## 两条路径
 
@@ -82,7 +82,7 @@ NodeDocument
 
 ## 命令
 
-引擎命令在 rebec：
+安装后用 `pnpm exec rebec` 调用命令行。引擎来自 `@leolee9086/rebec` 的固定 GitHub Release tarball：
 
 ```
 rebec render <session.jsonl.zstd> <out.sy> [--spin] [--assets DIR]
@@ -96,12 +96,13 @@ rebec parse <markdown> [--config ...]
 - `conformance`：跑等价测试
 - `parse`：打印 markdown 解析出来的树（调试用）
 
-从 Node 调用（加载 `rebec.node`）：
+从 Node 调用：
 
 ```js
-const rebec = require('../rebec/rebec.node');
-const session = rebec.sessionFromLog(readFileSync(logPath));
-const sy = rebec.sessionToSy(session, true, null);
+import { readFileSync } from 'node:fs';
+import { sessionFromLog, sessionToSy } from 'dsh-session-sy';
+const session = sessionFromLog(readFileSync(logPath));
+const sy = sessionToSy(session, true);
 ```
 
 ## 目录
@@ -111,10 +112,9 @@ scripts/                     思源验证与导入的辅助脚本（只用 Node 
   siyuan-api.mjs             内核 API 封装
   siyuan-import.mjs          把 .sy 导进思源并比对块
   verify-siyuan.mjs          批量验证
-  copy-addon.mjs             把 rebec 的 cdylib 拷成 .node
 tools/sycheck/               Go，用思源的 dataparser 校验 .sy
   extractcases/              从 Lute 的 test/*.go 抽取用例生成 fixtures
-package.json                 引擎产物路径写在 rebec 字段里
+bin/rebec.mjs                兼容 CLI 入口，转交给 rebec 包
 ```
 
 引擎本体（Markdown 解析、会话解析、`.sy` 渲染、CLI、napi）全在 `../rebec`。

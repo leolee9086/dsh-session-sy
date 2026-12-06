@@ -12,14 +12,14 @@
  */
 
 import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
 // 仓库根：本脚本在 scripts/ 下，往上一级
 const here = join(import.meta.dirname, '..')
-// 引擎二进制在兄弟仓库 rebec 里
-const BINARY = join(here, '..', 'rebec', 'target', 'release', 'rebec.exe')
+const CLI = fileURLToPath(import.meta.resolve('@leolee9086/rebec/cli'))
 const SYCHECK = join(here, 'tools', 'sycheck', 'sycheck.exe')
 const SESSIONS = join(homedir(), '.dsh', 'sessions')
 
@@ -47,7 +47,7 @@ function check(path) {
 function verifySession(session, workRoot, index) {
   const directory = join(workRoot, String(index))
   mkdirSync(directory, { recursive: true })
-  const emitted = execFileSync(BINARY, ['emit', session, directory], { encoding: 'utf8' })
+  const emitted = execFileSync(process.execPath, [CLI, 'emit', session, directory], { encoding: 'utf8' })
   const summary = JSON.parse(emitted.trim().split('\n').pop())
   let blocks = 0
   for (const name of readdirSync(directory)) {

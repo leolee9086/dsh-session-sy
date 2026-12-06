@@ -1,5 +1,5 @@
-/** 随包发布的 rebec 原生扩展对象；字段由 napi 决定，调用方不需要直接使用。 */
-export function addon(): Record<string, unknown>;
+/** 共用的 rebec 接口；原生扩展由引擎按平台延迟加载。 */
+export function addon(): typeof import("@leolee9086/rebec");
 /** 多帧 zstd 会话日志（Buffer / Uint8Array）→ 会话 JSON 文本。 */
 export function sessionFromLog(bytes: Uint8Array): string;
 /** 规范 JSONL 文本 → 会话 JSON 文本。 */
