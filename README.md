@@ -85,7 +85,7 @@ NodeDocument
 单独使用时，在同一个项目里安装适配器与它要求的 rebec 版本：
 
 ```sh
-pnpm add https://github.com/leolee9086/rebec/releases/download/v0.1.2/leolee9086-rebec-0.1.2.tgz https://github.com/leolee9086/dsh-session-sy/releases/download/v0.1.2/dsh-session-sy-0.1.2.tgz
+pnpm add https://github.com/leolee9086/rebec/releases/download/v0.1.3/leolee9086-rebec-0.1.3.tgz https://github.com/leolee9086/dsh-session-sy/releases/download/v0.1.3/dsh-session-sy-0.1.3.tgz
 ```
 
 调用方提供同一份 rebec；适配器也可以独立开发，开发依赖已固定到相同的发布件。安装后用 `pnpm exec rebec` 调用命令行：

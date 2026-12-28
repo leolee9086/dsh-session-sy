@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-sy",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": false,
   "type": "module",
   "description": "DSH 会话与思源 .sy 互转的适配器与验证脚本；解析和渲染引擎是 rebec（Rust）",
@@ -25,9 +25,9 @@
   },
   "engines": { "node": ">=22.19.0" },
   "peerDependencies": {
-    "@leolee9086/rebec": "0.1.2"
+    "@leolee9086/rebec": "0.1.3"
   },
   "devDependencies": {
-    "@leolee9086/rebec": "https://github.com/leolee9086/rebec/releases/download/v0.1.2/leolee9086-rebec-0.1.2.tgz"
+    "@leolee9086/rebec": "https://github.com/leolee9086/rebec/releases/download/v0.1.3/leolee9086-rebec-0.1.3.tgz"
   }
 }
